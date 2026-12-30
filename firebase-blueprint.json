@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile, career goals, and aggregate readiness summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "targetRole": { "type": "string", "maxLength": 120 },
+        "selectedDomains": { "type": "array" },
+        "weeklyHours": { "type": "number" },
+        "preferredDifficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Adaptive"] },
+        "preferredLanguage": { "type": "string", "enum": ["python", "javascript", "java", "cpp", "c"] },
+        "overallLevel": { "type": "string", "enum": ["Not Assessed", "Beginner", "Average", "Good", "Pro"] },
+        "careerReadiness": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "selectedDomains", "weeklyHours", "overallLevel", "careerReadiness", "createdAt", "updatedAt"]
+    },
+    "StudentSkill": {
+      "title": "StudentSkill",
+      "description": "Tracks assessed proficiency for a specific skill or subtopic.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "domain": { "type": "string", "maxLength": 100 },
+        "skillName": { "type": "string", "maxLength": 100 },
+        "level": { "type": "string", "enum": ["Beginner", "Average", "Good", "Pro"] },
+        "latestScore": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "attempts": { "type": "number" },
+        "status": { "type": "string", "enum": ["have", "improve", "missing"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "domain", "skillName", "level", "latestScore", "bestScore", "attempts", "status", "createdAt", "updatedAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Skill assessment attempt containing 10 MCQs, 2 coding problems, student responses, and evaluation results.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "domain": { "type": "string", "maxLength": 140 },
+        "domains": { "type": "array" },
+        "subtopics": { "type": "array" },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "Adaptive"] },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["in_progress", "completed"] },
+        "mcqs": { "type": "array" },
+        "codingProblems": { "type": "array" },
+        "mcqAnswers": { "type": "object" },
+        "codingSubmissions": { "type": "object" },
+        "mcqScore": { "type": "number" },
+        "codingScore": { "type": "number" },
+        "overallScore": { "type": "number" },
+        "skillLevel": { "type": "string", "enum": ["Not Assessed", "Beginner", "Average", "Good", "Pro"] },
+        "strongAreas": { "type": "array" },
+        "weakAreas": { "type": "array" },
+        "improvementTopics": { "type": "array" },
+        "codingEvaluations": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "remainingSeconds": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "domain", "domains", "subtopics", "difficulty", "durationMinutes", "status", "mcqs", "codingProblems", "mcqAnswers", "codingSubmissions", "mcqScore", "codingScore", "overallScore", "skillLevel", "strongAreas", "weakAreas", "improvementTopics", "codingEvaluations", "recommendations", "createdAt", "updatedAt"]
+    },
+    "CareerAnalysis": {
+      "title": "CareerAnalysis",
+      "description": "Saved job-description gap analysis comparing extracted JD skills against assessed student skills.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobRole": { "type": "string", "maxLength": 140 },
+        "jobDescription": { "type": "string", "maxLength": 8000 },
+        "readinessPercent": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "skillsHave": { "type": "array" },
+        "skillsToImprove": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "gapExplanations": { "type": "array" },
+        "roadmapPhases": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "jobRole", "jobDescription", "readinessPercent", "summary", "skillsHave", "skillsToImprove", "missingSkills", "gapExplanations", "roadmapPhases", "createdAt", "updatedAt"]
+    },
+    "LearningRoadmap": {
+      "title": "LearningRoadmap",
+      "description": "Personalised learning roadmap generated from assessments or career gap analyses.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "targetRole": { "type": "string", "maxLength": 140 },
+        "focusDomains": { "type": "array" },
+        "phases": { "type": "array" },
+        "totalTasks": { "type": "number" },
+        "completedTasks": { "type": "number" },
+        "sourceType": { "type": "string", "enum": ["assessment", "career_gap", "custom"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "targetRole", "focusDomains", "phases", "totalTasks", "completedTasks", "sourceType", "createdAt", "updatedAt"]
+    },
+    "RoadmapTask": {
+      "title": "RoadmapTask",
+      "description": "Individual actionable study task belonging to a learning roadmap.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roadmapId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phaseTitle": { "type": "string", "maxLength": 140 },
+        "phaseOrder": { "type": "number" },
+        "title": { "type": "string", "maxLength": 180 },
+        "topic": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "resourceTitle": { "type": "string", "maxLength": 180 },
+        "resourceUrl": { "type": "string", "maxLength": 500 },
+        "resourceType": { "type": "string", "enum": ["course", "youtube", "docs", "practice", "project"] },
+        "estimatedMinutes": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "completed": { "type": "boolean" },
+        "taskOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roadmapId", "phaseTitle", "phaseOrder", "title", "topic", "description", "resourceTitle", "resourceUrl", "resourceType", "estimatedMinutes", "dueDate", "completed", "taskOrder", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Scheduled study session, practice block, or deadline synced with roadmap tasks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 180 },
+        "topic": { "type": "string", "maxLength": 100 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "roadmapId": { "type": "string", "maxLength": 128 },
+        "dateKey": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "eventType": { "type": "string", "enum": ["study", "practice", "project", "assessment", "deadline"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "topic", "dateKey", "startTime", "durationMinutes", "status", "eventType", "notes", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message in the student's SkillBridge AI Assistant conversation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student profile and aggregate learning metrics (private to owner)."
+    },
+    "/users/{userId}/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/StudentSkill" },
+      "description": "Student skill mastery records across evaluated domains."
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Dynamic 10-MCQ + 2-coding assessment attempts and evaluations."
+    },
+    "/users/{userId}/careerAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/CareerAnalysis" },
+      "description": "Saved job-description career gap analyses."
+    },
+    "/users/{userId}/roadmaps/{roadmapId}": {
+      "schema": { "$ref": "#/entities/LearningRoadmap" },
+      "description": "Personalised learning roadmaps."
+    },
+    "/users/{userId}/roadmapTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/RoadmapTask" },
+      "description": "Individual study tasks tied to a roadmap."
+    },
+    "/users/{userId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Scheduled learning events and deadlines."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "SkillBridge AI Assistant conversation history."
+    }
+  }
+}

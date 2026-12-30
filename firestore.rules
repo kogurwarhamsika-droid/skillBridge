@@ -1,0 +1,372 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidLevel(val) {
+      return val in ['Not Assessed', 'Beginner', 'Average', 'Good', 'Pro'];
+    }
+
+    function isValidSkillLevel(val) {
+      return val in ['Beginner', 'Average', 'Good', 'Pro'];
+    }
+
+    function isValidProfile(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.email, 0, 200)
+        && isOptString(data, 'photoURL', 500)
+        && isOptString(data, 'targetRole', 120)
+        && data.selectedDomains is list
+        && data.selectedDomains.size() <= 12
+        && (data.selectedDomains.size() == 0 || data.selectedDomains[0] is string)
+        && data.weeklyHours is number
+        && data.weeklyHours >= 1 && data.weeklyHours <= 80
+        && (!('preferredDifficulty' in data) || data.preferredDifficulty in ['Beginner', 'Intermediate', 'Advanced', 'Adaptive'])
+        && (!('preferredLanguage' in data) || data.preferredLanguage in ['python', 'javascript', 'java', 'cpp', 'c'])
+        && isValidLevel(data.overallLevel)
+        && data.careerReadiness is number
+        && data.careerReadiness >= 0 && data.careerReadiness <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.domain, 1, 100)
+        && isBoundedString(data.skillName, 1, 100)
+        && isValidSkillLevel(data.level)
+        && data.latestScore is number && data.latestScore >= 0 && data.latestScore <= 100
+        && data.bestScore is number && data.bestScore >= 0 && data.bestScore <= 100
+        && data.attempts is number && data.attempts >= 1 && data.attempts <= 1000
+        && data.status in ['have', 'improve', 'missing']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessment(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.domain, 1, 140)
+        && data.domains is list && data.domains.size() >= 1 && data.domains.size() <= 6
+        && data.domains[0] is string
+        && data.subtopics is list && data.subtopics.size() <= 24
+        && data.difficulty in ['Beginner', 'Intermediate', 'Advanced', 'Adaptive']
+        && data.durationMinutes is number && data.durationMinutes >= 30 && data.durationMinutes <= 180
+        && data.status in ['in_progress', 'completed']
+        && data.mcqs is list && data.mcqs.size() <= 12
+        && data.codingProblems is list && data.codingProblems.size() <= 4
+        && data.mcqAnswers is map
+        && data.codingSubmissions is map
+        && data.mcqScore is number && data.mcqScore >= 0 && data.mcqScore <= 100
+        && data.codingScore is number && data.codingScore >= 0 && data.codingScore <= 100
+        && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100
+        && isValidLevel(data.skillLevel)
+        && data.strongAreas is list && data.strongAreas.size() <= 20
+        && data.weakAreas is list && data.weakAreas.size() <= 20
+        && data.improvementTopics is list && data.improvementTopics.size() <= 20
+        && data.codingEvaluations is list && data.codingEvaluations.size() <= 4
+        && data.recommendations is list && data.recommendations.size() <= 10
+        && (!('remainingSeconds' in data) || (data.remainingSeconds is number && data.remainingSeconds >= 0 && data.remainingSeconds <= 10800))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerAnalysis(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.jobRole, 1, 140)
+        && isBoundedString(data.jobDescription, 1, 8000)
+        && data.readinessPercent is number && data.readinessPercent >= 0 && data.readinessPercent <= 100
+        && isBoundedString(data.summary, 0, 2000)
+        && data.skillsHave is list && data.skillsHave.size() <= 25
+        && data.skillsToImprove is list && data.skillsToImprove.size() <= 25
+        && data.missingSkills is list && data.missingSkills.size() <= 25
+        && data.gapExplanations is list && data.gapExplanations.size() <= 25
+        && data.roadmapPhases is list && data.roadmapPhases.size() <= 8
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoadmap(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.targetRole, 1, 140)
+        && data.focusDomains is list && data.focusDomains.size() <= 12
+        && data.phases is list && data.phases.size() <= 10
+        && data.totalTasks is number && data.totalTasks >= 0 && data.totalTasks <= 50
+        && data.completedTasks is number && data.completedTasks >= 0 && data.completedTasks <= 50
+        && data.sourceType in ['assessment', 'career_gap', 'custom']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoadmapTask(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isValidId(data.roadmapId)
+        && isBoundedString(data.phaseTitle, 1, 140)
+        && data.phaseOrder is number && data.phaseOrder >= 1 && data.phaseOrder <= 10
+        && isBoundedString(data.title, 1, 180)
+        && isBoundedString(data.topic, 1, 100)
+        && isBoundedString(data.description, 0, 1200)
+        && isBoundedString(data.resourceTitle, 1, 180)
+        && isBoundedString(data.resourceUrl, 1, 500)
+        && data.resourceType in ['course', 'youtube', 'docs', 'practice', 'project']
+        && data.estimatedMinutes is number && data.estimatedMinutes >= 10 && data.estimatedMinutes <= 600
+        && isBoundedString(data.dueDate, 8, 20)
+        && data.completed is bool
+        && data.taskOrder is number && data.taskOrder >= 1 && data.taskOrder <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCalendarEvent(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && isBoundedString(data.title, 1, 180)
+        && isBoundedString(data.topic, 1, 100)
+        && isOptString(data, 'taskId', 128)
+        && isOptString(data, 'roadmapId', 128)
+        && isBoundedString(data.dateKey, 8, 20)
+        && isBoundedString(data.startTime, 4, 10)
+        && data.durationMinutes is number && data.durationMinutes >= 10 && data.durationMinutes <= 600
+        && data.status in ['pending', 'completed']
+        && data.eventType in ['study', 'practice', 'project', 'assessment', 'deadline']
+        && isBoundedString(data.notes, 0, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && data.role in ['user', 'assistant']
+        && isBoundedString(data.content, 1, 8000)
+        && data.createdAt is timestamp;
+    }
+
+    // Student Profile (PII isolated strictly to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'email', 'selectedDomains', 'weeklyHours', 'overallLevel', 'careerReadiness', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'targetRole', 'selectedDomains', 'weeklyHours', 'preferredDifficulty', 'preferredLanguage', 'overallLevel', 'careerReadiness', 'createdAt', 'updatedAt'])
+        && isValidProfile(incoming(), userId)
+        && incoming().overallLevel == 'Not Assessed'
+        && incoming().careerReadiness == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetRole', 'selectedDomains', 'weeklyHours', 'preferredDifficulty', 'preferredLanguage', 'overallLevel', 'careerReadiness', 'updatedAt']);
+      allow delete: if false;
+
+      // Assessed Skills
+      match /skills/{skillId} {
+        allow get: if isValidId(userId) && isValidId(skillId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(skillId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'domain', 'skillName', 'level', 'latestScore', 'bestScore', 'attempts', 'status', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'domain', 'skillName', 'level', 'latestScore', 'bestScore', 'attempts', 'status', 'createdAt', 'updatedAt'])
+          && isValidSkill(incoming(), userId)
+          && incoming().attempts == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(skillId)
+          && isOwner(userId)
+          && isValidSkill(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['level', 'latestScore', 'bestScore', 'attempts', 'status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(skillId) && isOwner(userId);
+      }
+
+      // Assessments (one-way terminal state lock: completed assessments are immutable)
+      match /assessments/{assessmentId} {
+        allow get: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(assessmentId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'domain', 'domains', 'subtopics', 'difficulty', 'durationMinutes', 'status', 'mcqs', 'codingProblems', 'mcqAnswers', 'codingSubmissions', 'mcqScore', 'codingScore', 'overallScore', 'skillLevel', 'strongAreas', 'weakAreas', 'improvementTopics', 'codingEvaluations', 'recommendations', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'domain', 'domains', 'subtopics', 'difficulty', 'durationMinutes', 'status', 'mcqs', 'codingProblems', 'mcqAnswers', 'codingSubmissions', 'mcqScore', 'codingScore', 'overallScore', 'skillLevel', 'strongAreas', 'weakAreas', 'improvementTopics', 'codingEvaluations', 'recommendations', 'remainingSeconds', 'createdAt', 'updatedAt'])
+          && isValidAssessment(incoming(), userId)
+          && incoming().status == 'in_progress'
+          && incoming().mcqScore == 0
+          && incoming().codingScore == 0
+          && incoming().overallScore == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(assessmentId)
+          && isOwner(userId)
+          && existing().status == 'in_progress'
+          && isValidAssessment(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().status == 'in_progress' && incoming().diff(existing()).affectedKeys().hasOnly(['mcqAnswers', 'codingSubmissions', 'remainingSeconds', 'updatedAt'])) ||
+            (incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'mcqAnswers', 'codingSubmissions', 'mcqScore', 'codingScore', 'overallScore', 'skillLevel', 'strongAreas', 'weakAreas', 'improvementTopics', 'codingEvaluations', 'recommendations', 'remainingSeconds', 'updatedAt']))
+          );
+        allow delete: if false;
+      }
+
+      // Career Gap Analyses
+      match /careerAnalyses/{analysisId} {
+        allow get: if isValidId(userId) && isValidId(analysisId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(analysisId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'jobRole', 'jobDescription', 'readinessPercent', 'summary', 'skillsHave', 'skillsToImprove', 'missingSkills', 'gapExplanations', 'roadmapPhases', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'jobRole', 'jobDescription', 'readinessPercent', 'summary', 'skillsHave', 'skillsToImprove', 'missingSkills', 'gapExplanations', 'roadmapPhases', 'createdAt', 'updatedAt'])
+          && isValidCareerAnalysis(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(analysisId) && isOwner(userId);
+      }
+
+      // Learning Roadmaps
+      match /roadmaps/{roadmapId} {
+        allow get: if isValidId(userId) && isValidId(roadmapId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(roadmapId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'title', 'targetRole', 'focusDomains', 'phases', 'totalTasks', 'completedTasks', 'sourceType', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'title', 'targetRole', 'focusDomains', 'phases', 'totalTasks', 'completedTasks', 'sourceType', 'createdAt', 'updatedAt'])
+          && isValidRoadmap(incoming(), userId)
+          && incoming().completedTasks == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(roadmapId)
+          && isOwner(userId)
+          && isValidRoadmap(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedTasks', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(roadmapId) && isOwner(userId);
+      }
+
+      // Roadmap Tasks (atomic parent roadmap check via existsAfter)
+      match /roadmapTasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'roadmapId', 'phaseTitle', 'phaseOrder', 'title', 'topic', 'description', 'resourceTitle', 'resourceUrl', 'resourceType', 'estimatedMinutes', 'dueDate', 'completed', 'taskOrder', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'roadmapId', 'phaseTitle', 'phaseOrder', 'title', 'topic', 'description', 'resourceTitle', 'resourceUrl', 'resourceType', 'estimatedMinutes', 'dueDate', 'completed', 'taskOrder', 'createdAt', 'updatedAt'])
+          && isValidRoadmapTask(incoming(), userId)
+          && incoming().completed == false
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/roadmaps/$(incoming().roadmapId));
+        allow update: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidRoadmapTask(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().roadmapId == existing().roadmapId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+      }
+
+      // Calendar Events
+      match /calendarEvents/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(eventId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'title', 'topic', 'dateKey', 'startTime', 'durationMinutes', 'status', 'eventType', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['uid', 'title', 'topic', 'taskId', 'roadmapId', 'dateKey', 'startTime', 'durationMinutes', 'status', 'eventType', 'notes', 'createdAt', 'updatedAt'])
+          && isValidCalendarEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(eventId)
+          && isOwner(userId)
+          && isValidCalendarEvent(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateKey', 'startTime', 'durationMinutes', 'status', 'eventType', 'notes', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+      }
+
+      // Chat Messages
+      match /chatMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['uid', 'role', 'content', 'createdAt'])
+          && incoming().keys().hasOnly(['uid', 'role', 'content', 'createdAt'])
+          && isValidChatMessage(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+    }
+  }
+}

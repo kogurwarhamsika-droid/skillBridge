@@ -1,0 +1,6 @@
+{
+  "name": "SkillBridge",
+  "description": "AI-powered personalised learning gap identifier with dynamic MCQ and coding assessments, job-description career gap analysis, tailored roadmaps, interactive study calendars, and progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

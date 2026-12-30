@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748B;
+  --color-line: #E2E8F0;
+  --color-line-strong: #CBD5E1;
+  --color-accent: #1D4ED8;
+  --color-accent-hover: #1E40AF;
+  --color-accent-soft: #EFF6FF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Crisp dark-slate PrismJS theme for the integrated coding editor */
+.sb-code-editor {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.sb-code-editor .token.comment,
+.sb-code-editor .token.prolog,
+.sb-code-editor .token.doctype,
+.sb-code-editor .token.cdata {
+  color: #64748b;
+  font-style: italic;
+}
+
+.sb-code-editor .token.punctuation {
+  color: #cbd5e1;
+}
+
+.sb-code-editor .token.property,
+.sb-code-editor .token.tag,
+.sb-code-editor .token.boolean,
+.sb-code-editor .token.number,
+.sb-code-editor .token.constant,
+.sb-code-editor .token.symbol {
+  color: #f59e0b;
+}
+
+.sb-code-editor .token.selector,
+.sb-code-editor .token.attr-name,
+.sb-code-editor .token.string,
+.sb-code-editor .token.char,
+.sb-code-editor .token.builtin {
+  color: #34d399;
+}
+
+.sb-code-editor .token.operator,
+.sb-code-editor .token.entity,
+.sb-code-editor .token.url {
+  color: #93c5fd;
+}
+
+.sb-code-editor .token.atrule,
+.sb-code-editor .token.attr-value,
+.sb-code-editor .token.keyword {
+  color: #60a5fa;
+  font-weight: 500;
+}
+
+.sb-code-editor .token.function,
+.sb-code-editor .token.class-name {
+  color: #fcd34d;
+}
+
+.sb-code-editor .token.regex,
+.sb-code-editor .token.important,
+.sb-code-editor .token.variable {
+  color: #fb7185;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
